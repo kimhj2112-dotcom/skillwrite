@@ -1,0 +1,15 @@
+{
+  "label": "Humanize KR · AI 티 정밀 윤문",
+  "summary": "10개 카테고리 86개 AI 티 패턴과 어휘 사전 115개로 번역투, 기계적 병렬, 관용구를 고칩니다. 사실·수치·인용은 그대로 둡니다. (im-not-ai v2.4.8)",
+  "_comment": "SKILL.md 는 Claude Code 용 오케스트레이터(스크립트·서브에이전트 호출)라 웹에서는 원작자의 단일 콜 경로(monolith 역할 + quick-rules)를 시스템 프롬프트로 씁니다.",
+  "system_files": [
+    "references/roles/monolith.md",
+    "references/quick-rules.md"
+  ],
+  "reference_files": [
+    "references/diagnosis-rules.md",
+    "references/rewriting-playbook.md"
+  ],
+  "contract_note": "monolith 역할의 '지정 출력'과 HUMANIZE-SUMMARY 블록 대신 아래 형식을 쓴다. <notes> 의 첫 줄은 '등급: A|B|C|D (자가 채점)' 으로 쓰고, 다음 줄부터 고친 카테고리 ID(예: A-2, D-1)와 함께 주요 변경을 적는다. [어휘 점검] 블록이 있으면 그 지침을 따른다.",
+  "hooks": "hooks.py"
+}

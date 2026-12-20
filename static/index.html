@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WriteBetter: 글 다듬기 공방</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark">W</span>
+      <div>
+        <h1>WriteBetter</h1>
+        <p>AI 티 나는 글을, 사람이 쓴 글로.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <button id="browserToggle" class="badge toggle" type="button" aria-pressed="true">🔍 검색 창 숨기기</button>
+      <span id="modelBadge" class="badge"></span>
+      <span id="driveBadge" class="badge"></span>
+    </div>
+  </header>
+
+  <div class="split" id="split">
+  <aside class="browser" id="browserPane" aria-label="웹 검색">
+    <form id="browserForm" class="browser-bar" autocomplete="off">
+      <select id="engine" aria-label="검색 엔진">
+        <option value="google">구글</option>
+        <option value="naver">네이버</option>
+        <option value="stdict">표준국어대사전</option>
+        <option value="naverdict">네이버 국어사전</option>
+        <option value="wiki">위키백과</option>
+      </select>
+      <input id="browserQuery" type="text" placeholder="검색어 또는 https:// 주소" />
+      <button class="btn primary" type="submit">검색</button>
+    </form>
+    <div class="browser-tools">
+      <button id="browserHome" class="mini" type="button" title="처음 화면">⌂</button>
+      <button id="browserReload" class="mini" type="button" title="다시 불러오기">↻</button>
+      <span id="browserUrl" class="browser-url"></span>
+      <button id="browserPop" class="mini" type="button" title="새 창에서 열기">새 창 ↗</button>
+    </div>
+    <iframe id="browserFrame" title="웹 검색 결과"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <p class="browser-note">일부 사이트는 화면 안에서 열리지 않아요. 그럴 땐 <b>새 창 ↗</b>을 누르세요.</p>
+  </aside>
+  <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" title="끌어서 너비 조절"></div>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="step" id="step1">
+      <div class="step-head"><span class="num">01</span><h2>무엇을 다듬을까요?</h2></div>
+      <div id="typeTabs" class="type-tabs" role="tablist"></div>
+
+      <div class="workbench">
+        <form id="inputForm" class="paper" autocomplete="off">
+          <p id="typeDesc" class="type-desc"></p>
+          <div id="fields"></div>
+        </form>
+
+        <aside class="panel">
+          <h3>적용할 스킬 <small>순서대로 적용돼요</small></h3>
+          <ol id="skillList" class="skill-list"></ol>
+          <p class="hint">새 스킬은 <code>skills/스킬이름/SKILL.md</code> 폴더를 넣고 새로고침하면 여기에 나타나요.</p>
+
+          <label class="field-label" for="tone">어조</label>
+          <select id="tone">
+            <option value="keep">원문 어조 유지</option>
+            <option value="polite">해요체 (부드러운 존댓말)</option>
+            <option value="formal">합니다체 (격식 존댓말)</option>
+            <option value="casual">반말</option>
+          </select>
+
+          <label class="field-label" for="extra">추가 요청 <small>(선택)</small></label>
+          <textarea id="extra" rows="3" placeholder="예: 20대 여성 독자 대상, 조금 더 유머러스하게"></textarea>
+
+          <label class="check">
+            <input type="checkbox" id="includeRefs" />
+            <span>스킬 참고자료까지 함께 쓰기 <small>(더 정밀하지만 느리고 비용 증가)</small></span>
+          </label>
+
+          <button id="runBtn" class="btn primary big" type="button">다듬기 시작</button>
+          <button id="resetBtn" class="btn danger" type="button">글 작성 초기화</button>
+          <p id="runStatus" class="status"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step hidden" id="step2">
+      <div class="step-head"><span class="num">02</span><h2>결과를 직접 고쳐 보세요</h2></div>
+      <div class="workbench">
+        <div class="paper">
+          <div class="result-toolbar">
+            <label class="check inline"><input type="checkbox" id="showOriginal" /> <span>원문 나란히 보기</span></label>
+            <span class="spacer"></span>
+            <button id="copyBtn" class="btn ghost" type="button">복사</button>
+            <button id="downloadBtn" class="btn ghost" type="button">.txt 내려받기</button>
+          </div>
+          <div id="resultFields"></div>
+        </div>
+
+        <aside class="panel">
+          <h3>무엇이 바뀌었나</h3>
+          <div id="stepNotes" class="notes"></div>
+          <button id="rerunBtn" class="btn" type="button">수정한 글에 스킬 다시 적용</button>
+          <button id="backBtn" class="btn ghost" type="button">← 입력으로 돌아가기</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step hidden" id="step3">
+      <div class="step-head"><span class="num">03</span><h2>Google Drive 에 저장</h2></div>
+      <div class="paper save-box">
+        <div class="save-row">
+          <div class="grow">
+            <label class="field-label" for="saveTitle">파일 제목</label>
+            <input id="saveTitle" type="text" placeholder="제목" />
+          </div>
+          <div>
+            <label class="field-label" for="saveFormat">형식</label>
+            <select id="saveFormat">
+              <option value="gdoc">Google 문서</option>
+              <option value="txt">텍스트 (.txt)</option>
+              <option value="md">마크다운 (.md)</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">저장 위치: 내 드라이브 / <b id="folderName">writebetter</b> (폴더가 없으면 자동으로 만들어요)</p>
+        <div class="save-actions">
+          <button id="connectBtn" class="btn" type="button">Google Drive 연결</button>
+          <button id="saveBtn" class="btn primary" type="button">writebetter 폴더에 저장</button>
+        </div>
+        <p id="saveStatus" class="status"></p>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
